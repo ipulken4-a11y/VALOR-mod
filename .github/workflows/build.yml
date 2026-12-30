@@ -1,0 +1,17 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o 'ValorAutoGuard*.zip'
+      - run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi
+      - run: rustup toolchain install nightly --component rust-src
+      - run: cargo +stable install cargo-mhgu-forge
+      - run: cargo forge build --release
+        working-directory: valor-auto-guard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: valor_auto_guard
+          path: valor-auto-guard/valor_auto_guard.nro
